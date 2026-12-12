@@ -1,808 +1,107 @@
-# SVN Infra & Solar Service Pvt Ltd - Student Registration Portal
+<h1 align="center">SVN Student Registration Portal</h1>
 
-A production-ready full-stack **Student Registration Portal with Admin Dashboard** for **SVN Infra & Solar Service Pvt Ltd**.
+<h3 align="center">Student enrollment, fee payments, and admin review for SVN Infra &amp; Solar</h3>
 
-Live website example:
+<p align="center">
+  <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000000?style=flat-square&amp;logo=nextdotjs&amp;logoColor=white">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&amp;logo=typescript&amp;logoColor=white">
+  <img alt="MongoDB" src="https://img.shields.io/badge/MongoDB-00684A?style=flat-square&amp;logo=mongodb&amp;logoColor=white">
+  <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-087EA4?style=flat-square&amp;logo=tailwindcss&amp;logoColor=white">
+  <img alt="Razorpay" src="https://img.shields.io/badge/Razorpay-1B4DED?style=flat-square&amp;logo=razorpay&amp;logoColor=white">
+</p>
 
-```txt
-https://svn-student-portal-noln.vercel.app/
-```
+<p align="center">
+  <a href="#app-preview">App preview</a> ·
+  <a href="#registration-workflow">Registration workflow</a> ·
+  <a href="#run-locally">Quick start</a> ·
+  <a href="#vercel-deployment">Vercel deployment</a>
+</p>
 
-This portal supports student registration, automatic Razorpay payments, manual QR payment verification, admin-controlled fee/QR settings, Excel export, email notifications, and student payment status tracking.
+Students can register for training, pay online or submit a QR payment for review, and track their registration using the confirmation ID and mobile number. Staff can review payments, manage enrollment settings, and export student records to Excel.
 
----
+## App preview
 
-## Features
+[![SVN Student Registration Portal homepage with enrollment status, fee, and registration links](docs/showcase/portal-home.webp)](docs/showcase/portal-home.webp)
 
-### Public Website
+*Screenshots from the app running locally with a fresh database and blank forms.*
 
-- Modern responsive home page
-- Student registration form
-- Conditional fields for `Others`
-- Registration fee display
-- Certificate verification redirect button
-- Contact section
-- Mobile responsive UI
+| Student registration | Payment status lookup |
+| :---: | :---: |
+| [![Student registration form with personal and college fields and payment options](docs/showcase/registration.webp)](docs/showcase/registration.webp) | [![Registration status form with registration ID and mobile number fields](docs/showcase/payment-status.webp)](docs/showcase/payment-status.webp) |
 
-### Student Registration
+## Registration workflow
 
-Required student fields:
+| Path | What happens |
+| --- | --- |
+| **Razorpay Checkout** | The app creates an order and verifies the payment signature on the server. Successful verification creates a registration with status `Verified`. |
+| **Manual QR payment** | The student enters a UTR or transaction ID and uploads a receipt. The registration stays `Pending` until an admin verifies or rejects it. |
+| **Status and notifications** | Students use their registration ID and mobile number to look up the result. Configured SMTP sends updates for submissions, approvals, and rejections. |
+| **Admin dashboard** | Staff can filter and edit registrations, review payment proof, export Excel, and update the registration fee, QR code, enrollment availability, and certificate verification link. |
 
-- Full Name
-- Father Name
-- Date of Birth
-- Gender
-- Mobile Number
-- Alternate Mobile
-- Email
-- College Name
-- College Registration Number
-- Branch
-- Session
+## Run locally
 
-Automatic registration ID format:
+Use Node.js 24 and a local MongoDB instance or an accessible Atlas cluster.
 
-```txt
-SVN2026-0001
-```
-
-### Payment System
-
-The portal supports two payment methods.
-
-#### 1. Razorpay Automatic Payment
-
-- Student fills form
-- Student selects Razorpay
-- Razorpay Checkout opens
-- Student pays online
-- Server verifies Razorpay signature
-- Registration is created as `Verified`
-- Student receives email confirmation
-
-#### 2. Manual QR Payment
-
-- Student selects Manual QR
-- Student scans admin-uploaded QR
-- Student enters UTR number / transaction ID
-- Student uploads screenshot or PDF proof
-- Registration is created as `Pending`
-- Admin verifies or rejects payment
-- Student receives email notification
-
-### Admin Dashboard
-
-Admin can:
-
-- View dashboard analytics
-- View all registrations
-- Search students
-- Filter by payment status
-- Edit student details
-- Delete student records
-- View payment screenshot/proof
-- Verify manual payments
-- Reject manual payments with reason
-- Export student data to Excel
-- Change registration fee
-- Upload/change QR code
-- Enable/disable QR code
-- Enable/disable registration form
-- Change certificate verification URL
-
-### Student Status Tracking
-
-Students can check their payment/registration status at:
-
-```txt
-/status
-```
-
-Required:
-
-- Registration ID
-- Mobile number
-
-Statuses:
-
-```txt
-Pending
-Verified
-Rejected
-```
-
-### Email Notifications
-
-Email notification is sent for:
-
-- Manual payment submitted: pending verification email
-- Razorpay payment successful: payment success email
-- Admin verifies manual payment: payment success email
-- Admin rejects manual payment: rejection email with reason
-
-Example success message:
-
-```txt
-Your payment is successful and your registration has been confirmed.
-Registration ID: SVN2026-0001
-```
-
----
-
-## Tech Stack
-
-### Frontend
-
-- Next.js App Router
-- React
-- Tailwind CSS
-- Framer Motion
-- Lucide React Icons
-- React Hot Toast
-
-### Backend
-
-- Next.js API Routes
-- Node.js
-- MongoDB Atlas
-- Mongoose
-
-### Authentication
-
-- JWT
-- bcryptjs
-- HTTP-only cookie authentication
-
-### Payments
-
-- Razorpay Checkout
-- Razorpay server-side signature verification
-- Manual QR payment fallback
-
-### File Upload
-
-- Cloudinary for production uploads
-- Local upload fallback for local/VPS use
-
-### Excel Export
-
-- xlsx package
-
-### Email
-
-- Nodemailer SMTP
-
----
-
-## Project Structure
-
-```txt
-svn-student-portal/
-├─ public/
-│  └─ uploads/
-│     ├─ payment-proofs/
-│     └─ qr/
-├─ scripts/
-│  └─ seed-admin.mjs
-├─ src/
-│  ├─ app/
-│  │  ├─ api/
-│  │  │  ├─ register/route.ts
-│  │  │  ├─ settings/route.ts
-│  │  │  ├─ status/route.ts
-│  │  │  ├─ payment/
-│  │  │  │  ├─ create-order/route.ts
-│  │  │  │  └─ verify/route.ts
-│  │  │  └─ admin/
-│  │  │     ├─ analytics/route.ts
-│  │  │     ├─ export/route.ts
-│  │  │     ├─ login/route.ts
-│  │  │     ├─ logout/route.ts
-│  │  │     ├─ me/route.ts
-│  │  │     ├─ payments/[id]/route.ts
-│  │  │     ├─ settings/route.ts
-│  │  │     ├─ students/route.ts
-│  │  │     └─ students/[id]/route.ts
-│  │  ├─ admin/
-│  │  │  ├─ login/page.tsx
-│  │  │  └─ dashboard/page.tsx
-│  │  ├─ register/page.tsx
-│  │  ├─ status/page.tsx
-│  │  ├─ page.tsx
-│  │  ├─ layout.tsx
-│  │  └─ globals.css
-│  ├─ components/
-│  │  ├─ Footer.tsx
-│  │  ├─ Navbar.tsx
-│  │  └─ StatCard.tsx
-│  ├─ lib/
-│  │  ├─ api.ts
-│  │  ├─ auth.ts
-│  │  ├─ db.ts
-│  │  ├─ email.ts
-│  │  ├─ file.ts
-│  │  ├─ rateLimit.ts
-│  │  ├─ registrationId.ts
-│  │  ├─ settings.ts
-│  │  └─ validation.ts
-│  └─ models/
-│     ├─ Admin.ts
-│     ├─ Settings.ts
-│     └─ Student.ts
-├─ .env.example
-├─ .gitignore
-├─ README.md
-├─ next.config.ts
-├─ package.json
-├─ postcss.config.js
-├─ tailwind.config.ts
-└─ tsconfig.json
-```
-
----
-
-## Environment Variables
-
-Create `.env.local` in the project root:
-
-```bash
+```sh
+git clone https://github.com/Sushantku1099/svn-student-portal.git
+cd svn-student-portal
+npm ci
 cp .env.example .env.local
 ```
 
-Example `.env.local`:
+Configure `MONGODB_URI` and replace the example `JWT_SECRET`. Set a unique `ADMIN_USERNAME` and strong `ADMIN_PASSWORD` before running the admin seed. Set `CERTIFICATE_VERIFY_URL` to your verification service if you use that feature.
 
-```env
-MONGODB_URI=mongodb+srv://USER:PASSWORD@cluster.mongodb.net/svn_student_portal?retryWrites=true&w=majority
-
-JWT_SECRET=replace-with-a-long-secure-secret
-JWT_EXPIRES_IN=7d
-
-ADMIN_USERNAME=admin
-ADMIN_PASSWORD=ChangeMe@12345
-
-RAZORPAY_KEY_ID=rzp_test_xxxxxxxxxxxxx
-RAZORPAY_KEY_SECRET=xxxxxxxxxxxxxxxxxxxxxxxx
-
-CERTIFICATE_VERIFY_URL=https://example.com/verify
-MAX_UPLOAD_MB=3
-
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
-
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_SECURE=false
-SMTP_USER=your_email@gmail.com
-SMTP_PASS=your_gmail_app_password
-SMTP_FROM=SVN Infra & Solar Service Pvt Ltd <your_email@gmail.com>
-```
-
-Generate JWT secret:
-
-```bash
-node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
-```
-
----
-
-## MongoDB Atlas Setup
-
-1. Create MongoDB Atlas account.
-2. Create a cluster.
-3. Create database user from:
-
-```txt
-Database Access > Add New Database User
-```
-
-4. Give permission:
-
-```txt
-Read and write to any database
-```
-
-5. Allow network access:
-
-```txt
-Network Access > Add IP Address > 0.0.0.0/0
-```
-
-6. Copy Node.js driver connection string and place in `.env.local`:
-
-```env
-MONGODB_URI=mongodb+srv://USER:PASSWORD@cluster.mongodb.net/svn_student_portal?retryWrites=true&w=majority
-```
-
-If password contains special characters, URL encode it.
-
-Example:
-
-```txt
-Admin@123 -> Admin%40123
-```
-
----
-
-## Razorpay Setup
-
-1. Login to Razorpay Dashboard.
-2. Go to:
-
-```txt
-Account & Settings > API Keys
-```
-
-3. Generate test or live keys.
-4. Add to `.env.local` and Vercel:
-
-```env
-RAZORPAY_KEY_ID=rzp_test_xxxxxxxxxxxxx
-RAZORPAY_KEY_SECRET=xxxxxxxxxxxxxxxxxxxxxxxx
-```
-
-For production use live keys:
-
-```env
-RAZORPAY_KEY_ID=rzp_live_xxxxxxxxxxxxx
-RAZORPAY_KEY_SECRET=live_secret_here
-```
-
-Never expose `RAZORPAY_KEY_SECRET` in frontend code.
-
----
-
-## Cloudinary Setup
-
-Cloudinary is recommended for Vercel because Vercel filesystem is temporary.
-
-1. Create account at:
-
-```txt
-https://cloudinary.com
-```
-
-2. Copy:
-
-```txt
-Cloud Name
-API Key
-API Secret
-```
-
-3. Add to `.env.local` and Vercel:
-
-```env
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
-```
-
-Used for:
-
-- Manual payment screenshot upload
-- Payment proof PDF/image upload
-- Admin QR image upload
-
----
-
-## Email SMTP Setup
-
-For Gmail:
-
-1. Enable 2-Step Verification in Google Account.
-2. Create Gmail App Password.
-3. Add SMTP values:
-
-```env
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_SECURE=false
-SMTP_USER=your_email@gmail.com
-SMTP_PASS=your_gmail_app_password
-SMTP_FROM=SVN Infra & Solar Service Pvt Ltd <your_email@gmail.com>
-```
-
-Do not use your normal Gmail password. Use Gmail App Password only.
-
----
-
-## Local Installation
-
-```bash
-cd svn-student-portal
-npm install
-```
-
-Test MongoDB connection:
-
-```bash
-node test-db.mjs
-```
-
-Expected:
-
-```txt
-Mongo URI exists: true
-MongoDB connected successfully
-```
-
-Seed admin user:
-
-```bash
+```sh
 npm run seed:admin
-```
-
-Expected:
-
-```txt
-Admin ready: admin
-```
-
-Run development server:
-
-```bash
 npm run dev
 ```
 
-Open:
+[Open the local portal](http://localhost:3000) · [Admin sign-in](http://localhost:3000/admin/login) · [Payment status](http://localhost:3000/status)
 
-```txt
-http://localhost:3000
-http://localhost:3000/register
-http://localhost:3000/status
-http://localhost:3000/admin/login
-```
+The seed upserts the configured admin account and sets its password. Run it against the database you intend to initialize.
 
----
+<details>
+<summary>Environment variables and integrations</summary>
 
-## Build Locally
+| Capability | Configuration |
+| --- | --- |
+| Database | `MONGODB_URI` |
+| Admin sign-in | `JWT_SECRET`, optional `JWT_EXPIRES_IN` |
+| Admin seed | `ADMIN_USERNAME`, `ADMIN_PASSWORD`, optional `CERTIFICATE_VERIFY_URL` |
+| Razorpay Checkout | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`. Use Razorpay test credentials for local checkout testing. |
+| Cloudinary uploads | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, optional `MAX_UPLOAD_MB` |
+| Email | `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, optional `SMTP_PORT`, `SMTP_SECURE`, `SMTP_FROM` |
 
-Stop dev server first:
+Keep credentials in `.env.local` or the hosting environment. Local QR and payment-proof uploads fall back to `public/uploads` when Cloudinary is unconfigured. Use Cloudinary for persistent uploads on Vercel. [Environment template](.env.example)
 
-```txt
-Ctrl + C
-```
+</details>
 
-Remove old build cache on Windows PowerShell:
+<details>
+<summary>Source layout and routes</summary>
 
-```powershell
-Remove-Item -Recurse -Force .next
-```
+| Path | Responsibility |
+| --- | --- |
+| [`src/app`](src/app) | Pages and Next.js Route Handlers |
+| [`src/app/api/payment`](src/app/api/payment) | Razorpay order creation and payment verification |
+| [`src/app/api/admin`](src/app/api/admin) | Authentication, payment review, student management, settings, and export |
+| [`src/lib`](src/lib) and [`src/models`](src/models) | Mongoose persistence, validation, JWT sessions, uploads, and email |
+| [`scripts/seed-admin.mjs`](scripts/seed-admin.mjs) | Initialize an admin account and default portal settings |
 
-Build:
+Public routes include `/register` and `/status`. The public API includes `GET /api/settings`, `POST /api/register` for manual payments, and `POST /api/status` for lookups. Admins sign in at `/admin/login`.
 
-```bash
+</details>
+
+## Vercel deployment
+
+The production domain is [svn-infra-workshop.vercel.app](https://svn-infra-workshop.vercel.app). **Service status, 12 December 2026.** Vercel reports a ready deployment. The homepage and `/api/settings` return HTTP 500 because the runtime cannot connect to MongoDB Atlas. The older `svn-student-portal.vercel.app` and `svn-student-portal-noln.vercel.app` URLs return `DEPLOYMENT_NOT_FOUND`.
+
+Connect the repository's `main` branch using the Next.js preset and Node.js 24. Set the production environment variables for your enabled integrations. If `/api/settings` fails, check the production MongoDB URI, Atlas cluster health, and the Atlas IP access list for the deployed app. After restoring connectivity, verify that both the homepage and `/api/settings` return HTTP 200. [Atlas connection troubleshooting](https://www.mongodb.com/docs/atlas/troubleshoot-connection/)
+
+## Verification
+
+```sh
 npm run build
+npm run type-check
 ```
 
-Start production server locally:
-
-```bash
-npm run start
-```
-
----
-
-## Admin Login
-
-After seeding admin:
-
-```txt
-/admin/login
-```
-
-Use:
-
-```txt
-Username: value of ADMIN_USERNAME
-Password: value of ADMIN_PASSWORD
-```
-
-Admin should immediately change/use a strong password in production by updating env and running seed again.
-
----
-
-## Change Admin Password
-
-Admin can change password from:
-
-```txt
-Admin Dashboard > Settings > Change Admin Password
-```
-
-The system asks for current password and new password. Password is saved as bcrypt hash in MongoDB.
-
-If admin forgets password, reset it from local terminal by updating `.env.local` and running:
-
-```bash
-npm run seed:admin
-```
-
-Make sure `.env.local` uses the same production `MONGODB_URI` if you want to reset the live website admin password.
-
-## Admin Workflow
-
-1. Login to admin dashboard.
-2. Go to Settings.
-3. Configure:
-
-```txt
-Registration Fee
-QR Code Image
-QR Active/Inactive
-Registration Active/Inactive
-Certificate Verify URL
-```
-
-4. Go to Students & Payments.
-5. Review manual payments.
-6. Verify or reject payments.
-7. Export Excel if needed.
-
----
-
-## Student Payment Flow
-
-### Razorpay Auto Flow
-
-```txt
-Student fills form
-↓
-Selects Razorpay
-↓
-Razorpay Checkout opens
-↓
-Payment successful
-↓
-Server verifies signature
-↓
-Registration created as Verified
-↓
-Email sent to student
-```
-
-### Manual QR Flow
-
-```txt
-Student fills form
-↓
-Selects Manual QR
-↓
-Scans QR uploaded by admin
-↓
-Enters UTR / transaction ID
-↓
-Uploads screenshot/PDF
-↓
-Registration created as Pending
-↓
-Email sent: pending verification
-↓
-Admin verifies/rejects
-↓
-Email sent to student
-```
-
----
-
-## Student Status Check
-
-Students can check payment approval status at:
-
-```txt
-/status
-```
-
-They need:
-
-```txt
-Registration ID
-Mobile Number
-```
-
-Status result can be:
-
-```txt
-Pending - Waiting for admin verification
-Verified - Payment successful and registration confirmed
-Rejected - Payment proof rejected
-```
-
----
-
-## Excel Export
-
-Admin can export Excel from dashboard.
-
-Export includes:
-
-- Registration ID
-- Student details
-- College details
-- Branch/session
-- Payment status
-- Payment mode
-- Payment ID
-- UTR number
-- Razorpay order ID
-- Payment timestamp
-- Registration timestamp
-
----
-
-## API Summary
-
-### Public APIs
-
-```txt
-GET  /api/settings
-POST /api/register
-POST /api/status
-POST /api/payment/create-order
-POST /api/payment/verify
-```
-
-### Admin APIs
-
-```txt
-POST   /api/admin/login
-POST   /api/admin/logout
-GET    /api/admin/me
-GET    /api/admin/analytics
-GET    /api/admin/students
-GET    /api/admin/students/:id
-PUT    /api/admin/students/:id
-DELETE /api/admin/students/:id
-PATCH  /api/admin/payments/:id
-GET    /api/admin/settings
-PUT    /api/admin/settings
-GET    /api/admin/export
-```
-
----
-
-## Push to Same GitHub Repo
-
-If this is already a git repo:
-
-```bash
-git status
-git add .
-git commit -m "Update payment status tracking and email notifications"
-git push origin main
-```
-
-If you see:
-
-```txt
-fatal: not a git repository
-```
-
-Run:
-
-```bash
-cd D:\Desktop\svn-student-portal
-git init
-git remote add origin https://github.com/Sushantku1099/svn-student-portal.git
-git branch -M main
-git add .
-git commit -m "Update payment status tracking and email notifications"
-git push origin main --force
-```
-
-Before pushing, make sure `.env.local` is not committed.
-
-Check `.gitignore` contains:
-
-```gitignore
-.env
-.env.local
-node_modules
-.next
-```
-
----
-
-## Deploy on Vercel
-
-1. Go to:
-
-```txt
-https://vercel.com
-```
-
-2. Import GitHub repository:
-
-```txt
-Sushantku1099/svn-student-portal
-```
-
-3. Framework:
-
-```txt
-Next.js
-```
-
-4. Build command:
-
-```txt
-npm run build
-```
-
-5. Add environment variables in:
-
-```txt
-Vercel Project > Settings > Environment Variables
-```
-
-Required production variables:
-
-```env
-MONGODB_URI=your_mongodb_uri
-JWT_SECRET=your_long_random_secret
-JWT_EXPIRES_IN=7d
-ADMIN_USERNAME=admin
-ADMIN_PASSWORD=your_admin_password
-RAZORPAY_KEY_ID=your_razorpay_key
-RAZORPAY_KEY_SECRET=your_razorpay_secret
-CERTIFICATE_VERIFY_URL=https://your-certificate-verification-site.com
-MAX_UPLOAD_MB=3
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_SECURE=false
-SMTP_USER=your_email@gmail.com
-SMTP_PASS=your_gmail_app_password
-SMTP_FROM=SVN Infra & Solar Service Pvt Ltd <your_email@gmail.com>
-```
-
-6. Redeploy:
-
-```txt
-Deployments > Redeploy > Redeploy without build cache
-```
-
----
-
-## Production Checklist
-
-```txt
-[ ] npm install completed
-[ ] .env.local configured locally
-[ ] MongoDB connection tested
-[ ] Admin seeded
-[ ] Razorpay keys added
-[ ] Cloudinary configured
-[ ] SMTP email configured
-[ ] Manual QR upload tested
-[ ] Razorpay payment tested
-[ ] Status page tested
-[ ] Email notifications tested
-[ ] npm run build successful
-[ ] Code pushed to GitHub
-[ ] Vercel environment variables added
-[ ] Vercel redeployed without cache
-[ ] Live website tested
-```
-
----
-
-## Important Security Notes
-
-- Never commit `.env.local`.
-- Never expose `RAZORPAY_KEY_SECRET` in frontend.
-- Use strong `JWT_SECRET`.
-- Use a strong admin password.
-- Use MongoDB Atlas Network Access carefully.
-- For easiest Vercel deployment, Atlas Network Access can use `0.0.0.0/0`, but production security should be reviewed.
-- Use Cloudinary/S3/R2 for uploaded files in production.
-- Use Gmail App Password or a dedicated SMTP provider for emails.
-
----
-
-## License
-
-Private project for **SVN Infra & Solar Service Pvt Ltd**.
+For a local smoke check, open the homepage, registration and status pages, then request `GET /api/settings`. The settings endpoint needs a reachable MongoDB database.
